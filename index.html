@@ -11,12 +11,38 @@
             padding: 0;
             overflow: hidden;
             background-color: #000;
-            /* 更有质感的深空背景 */
-            background: radial-gradient(circle at center, #16000a 0%, #020105 50%, #000000 100%);
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
             height: 100vh;
             font-family: 'Ma Shan Zheng', cursive;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 背景星星 */
+        #star-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 4px #fff; }
         }
 
         canvas {
@@ -26,53 +52,110 @@
             z-index: 1;
         }
 
-        /* --- UI 层 --- */
+        /* UI 层 */
         .ui-layer {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 10;
-            pointer-events: none; /* 让点击穿透到 Canvas */
+            z-index: 100;
+            pointer-events: none;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
         }
 
-        /* 开场文字 */
-        .intro-text {
-            font-size: 5rem;
-            color: #fff;
-            text-shadow: 0 0 30px #ff0055, 0 0 10px #fff;
-            opacity: 1;
-            transition: opacity 1.5s ease, transform 1.5s ease;
+        /* 信封 */
+        .envelope-container {
+            position: relative;
+            width: 300px;
+            height: 200px;
             cursor: pointer;
-            pointer-events: auto; /* 允许点击 */
-            letter-spacing: 8px;
-        }
-        
-        .intro-hint {
-            font-size: 1.2rem;
-            color: rgba(255, 255, 255, 0.6);
-            margin-top: 20px;
-            animation: pulse 2s infinite;
             pointer-events: auto;
+            z-index: 200;
+            animation: float 3s ease-in-out infinite;
         }
 
-        /* 底部寄语 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ff3e6b;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 0 25px rgba(255, 62, 107, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+        
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0; 
+            height: 0; 
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #ff5c8d;
+            transform-origin: top;
+            transition: transform 0.6s ease 0.2s;
+            z-index: 3;
+        }
+
+        .envelope-text {
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            font-size: 2.5rem;
+            z-index: 4;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-open {
+            animation: fadeOutUp 1s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fadeOutUp {
+            to { opacity: 0; transform: translateY(-100px) scale(0.8); }
+        }
+
+        /* 引导文字 */
+        .guide-text {
+            position: absolute;
+            top: 65%;
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 4px;
+            opacity: 0;
+            transition: opacity 0.5s;
+            text-shadow: 0 0 10px #ff3e6b;
+        }
+
+        /* 底部寄语 - 字体加大，更醒目 */
         .footer-msg {
             position: absolute;
-            bottom: 15%; /* 放在爱心下方 */
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.4rem;
+            bottom: 20%;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 3rem; /* 字体加大 */
+            font-weight: bold;
             text-align: center;
-            line-height: 1.8;
-            text-shadow: 0 0 10px rgba(255, 100, 150, 0.5);
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 2s ease 1s; /* 延迟显示 */
+            text-shadow: 0 0 20px rgba(255, 62, 107, 0.8);
+            opacity: 1;
+            letter-spacing: 10px; /* 字间距拉大 */
         }
 
         /* 签名 */
@@ -86,58 +169,71 @@
             transform: rotate(-5deg);
             text-shadow: 0 0 15px rgba(255, 62, 107, 0.6);
             opacity: 0;
-            transition: opacity 2s ease 2s;
+            transition: opacity 2s ease;
         }
 
-        /* 动画类 */
-        .fade-out {
-            opacity: 0;
-            transform: scale(1.5);
-            pointer-events: none;
-        }
+        .visible { opacity: 1; }
+        .hidden { opacity: 0; pointer-events: none; }
 
-        .fade-in {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 0.4; }
-            50% { opacity: 1; }
-        }
     </style>
 </head>
 <body>
 
+    <div id="star-container"></div>
     <canvas id="canvas"></canvas>
 
     <div class="ui-layer">
-        <div class="intro-text" id="intro">嗨 Cherry</div>
-        <div class="intro-hint" id="hint">点击屏幕 开启浪漫</div>
-        
-        <div class="footer-msg" id="msg">
-            希望我们很快可以<br>
-            一起看到现实中比这更漂亮的烟花
+        <div class="envelope-container" id="envelope">
+            <div class="envelope-flap"></div>
+            <div class="envelope-body">
+                <div class="envelope-text">To Cherry</div>
+            </div>
         </div>
+
+        <div class="guide-text" id="guide">连续点击 收集星光</div>
+
+        <div class="footer-msg" id="msg"></div>
         <div class="signature" id="sign">To Cherry</div>
     </div>
 
     <script>
+        // --- 1. 背景星星 ---
+        const starContainer = document.getElementById('star-container');
+        function initStars() {
+            const count = 100;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const size = Math.random() * 2 + 1;
+                const duration = Math.random() * 3 + 2;
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.setProperty('--duration', `${duration}s`);
+                starContainer.appendChild(star);
+            }
+        }
+        initStars();
+
+        // --- 2. Canvas ---
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
-        
         let width, height;
-        let particles = []; // 烟花粒子
-        let heartParticles = []; // 爱心粒子
-        let trailParticles = []; // 鼠标拖尾粒子
+        let particles = []; 
+        let heartParticles = []; 
         
-        // 状态
-        let isUnlocked = false;
-        let isLongPress = false;
-        let pressTimer;
-        let mouseX = 0, mouseY = 0;
+        let gameState = 0; 
+        let clickCount = 0;
+        const REQUIRED_CLICKS = 5; 
 
-        // 初始化画布
+        const envelope = document.getElementById('envelope');
+        const guide = document.getElementById('guide');
+        const msg = document.getElementById('msg');
+        const sign = document.getElementById('sign');
+
         function resize() {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
@@ -145,52 +241,51 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // --- 1. 粒子星云爱心系统 ---
-        // 心形公式
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        // --- 粒子系统 ---
         function getHeartPoint(t) {
-            const scale = 15; // 爱心大小
+            const scale = 15;
             const x = 16 * Math.pow(Math.sin(t), 3);
             const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
             return { x: x * scale, y: y * scale };
         }
 
         class HeartParticle {
-            constructor(targetX, targetY) {
-                this.targetX = targetX; // 目标位置（爱心形状上的点）
+            constructor(targetX, targetY, isDim = true) {
+                this.targetX = targetX;
                 this.targetY = targetY;
-                // 初始位置：从屏幕中心炸开或者随机分布
-                this.x = width / 2;
+                this.x = width / 2; 
                 this.y = height / 2;
-                this.vx = (Math.random() - 0.5) * 10;
-                this.vy = (Math.random() - 0.5) * 10;
-                
+                this.vx = (Math.random() - 0.5) * 20; 
+                this.vy = (Math.random() - 0.5) * 20;
                 this.size = Math.random() * 2 + 0.5;
-                // 颜色：粉色到红色的渐变
-                const hue = Math.random() * 40 + 320; // 320-360 (Pink/Red)
-                this.color = `hsla(${hue}, 80%, 60%, ${Math.random() * 0.5 + 0.3})`;
-                
+                this.baseAlpha = isDim ? 0.1 : (Math.random() * 0.5 + 0.3);
+                this.hue = Math.random() * 40 + 320;
+                this.color = `hsla(${this.hue}, 80%, 60%, ${this.baseAlpha})`;
                 this.friction = 0.92;
-                this.springFactor = 0.05; // 归位速度
+                this.springFactor = 0.05;
+                this.pulse = 0;
             }
 
-            update(time) {
-                // 1. 呼吸效果 (基于时间的缩放)
-                const beat = 1 + Math.sin(time * 3) * 0.05; // 3是心跳速度
-                const tx = width / 2 + this.targetX * beat;
-                const ty = height / 2.5 + this.targetY * beat; // 稍微靠上一点
+            update(time, progress) {
+                let beat = 1 + Math.sin(time * 3) * 0.05;
+                beat += this.pulse;
+                this.pulse *= 0.9;
 
-                // 2. 归位逻辑 (弹簧运动)
-                const dx = tx - this.x;
-                const dy = ty - this.y;
-                
-                this.vx += dx * this.springFactor;
-                this.vy += dy * this.springFactor;
-                
+                const tx = width / 2 + this.targetX * beat;
+                const ty = height / 2.5 + this.targetY * beat;
+
+                this.vx += (tx - this.x) * this.springFactor;
+                this.vy += (ty - this.y) * this.springFactor;
                 this.vx *= this.friction;
                 this.vy *= this.friction;
-
                 this.x += this.vx;
                 this.y += this.vy;
+
+                const currentAlpha = this.baseAlpha + (progress * 0.7); 
+                const brightness = 30 + (progress * 40); 
+                this.color = `hsla(${this.hue}, 80%, ${brightness}%, ${currentAlpha})`;
             }
 
             draw() {
@@ -201,47 +296,37 @@
             }
         }
 
-        function createHeart() {
-            // 生成爱心轮廓上的点
-            for (let i = 0; i < Math.PI * 2; i += 0.02) { // 密度
-                const pos = getHeartPoint(i);
-                // 添加一点随机偏移，让爱心看起来毛茸茸的，不那么生硬
-                const jitter = 5;
-                pos.x += (Math.random() - 0.5) * jitter;
-                pos.y += (Math.random() - 0.5) * jitter;
-                heartParticles.push(new HeartParticle(pos.x, pos.y));
-            }
-            // 填充内部，让爱心更实
-            for(let i=0; i< 150; i++) {
-                 const t = Math.random() * Math.PI * 2;
-                 const r = Math.random(); // 随机半径比例
-                 const pos = getHeartPoint(t);
-                 // 简单的内部填充算法
-                 pos.x *= r;
-                 pos.y *= r;
-                 heartParticles.push(new HeartParticle(pos.x, pos.y));
-            }
-        }
-
-        // --- 2. 烟花系统 ---
         class FireworkParticle {
-            constructor(x, y, hue, isTrail = false) {
+            constructor(x, y, hue, type = 'normal') {
                 this.x = x;
                 this.y = y;
-                this.isTrail = isTrail; // 是否是鼠标拖尾
+                this.type = type;
                 
-                const angle = Math.random() * Math.PI * 2;
-                const speed = isTrail ? Math.random() * 2 : Math.random() * 5 + 2;
+                if (type === 'flight') {
+                    const angle = Math.atan2(height/2.5 - y, width/2 - x);
+                    const dist = Math.hypot(width/2 - x, height/2.5 - y);
+                    const speed = dist / 20; 
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.gravity = 0;
+                    this.friction = 1;
+                    this.decay = 0.02;
+                    this.size = 3;
+                    this.hue = 340;
+                } else {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 5 + 2;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.gravity = 0.05;
+                    this.friction = 0.95;
+                    this.decay = Math.random() * 0.015 + 0.01;
+                    this.size = 2;
+                    this.hue = hue || Math.random() * 360;
+                }
                 
-                this.vx = Math.cos(angle) * speed;
-                this.vy = Math.sin(angle) * speed;
-                this.gravity = isTrail ? 0.02 : 0.05;
-                this.friction = 0.95;
                 this.alpha = 1;
-                this.decay = Math.random() * 0.015 + 0.01;
-                
-                this.hue = hue || Math.random() * 360;
-                this.brightness = Math.random() * 40 + 50;
+                this.brightness = Math.random() * 20 + 50;
             }
 
             update() {
@@ -251,6 +336,7 @@
                 this.x += this.vx;
                 this.y += this.vy;
                 this.alpha -= this.decay;
+                if(this.type === 'flight') this.size *= 0.95;
             }
 
             draw() {
@@ -258,132 +344,182 @@
                 ctx.globalAlpha = this.alpha;
                 ctx.fillStyle = `hsla(${this.hue}, 100%, ${this.brightness}%, ${this.alpha})`;
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, this.isTrail ? 1 : 2, 0, Math.PI * 2);
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
             }
         }
 
-        function createExplosion(x, y, hue) {
-            const count = 60;
-            for (let i = 0; i < count; i++) {
-                particles.push(new FireworkParticle(x, y, hue));
+        function createExplosion(x, y) {
+            const type = Math.random();
+            const hue = Math.random() * 360;
+            if (type < 0.2) createHeartFirework(x, y, hue);
+            else if (type < 0.4) createRingFirework(x, y, hue);
+            else {
+                for (let i = 0; i < 60; i++) particles.push(new FireworkParticle(x, y, hue));
             }
         }
 
-        // --- 3. 交互逻辑 ---
+        function createHeartFirework(x, y, hue) {
+            for (let i = 0; i < Math.PI * 2; i += 0.1) {
+                const vx = 16 * Math.pow(Math.sin(i), 3);
+                const vy = -(13 * Math.cos(i) - 5 * Math.cos(2 * i) - 2 * Math.cos(3 * i) - Math.cos(4 * i));
+                const p = new FireworkParticle(x, y, hue);
+                p.vx = vx * 0.15; p.vy = vy * 0.15; p.gravity = 0.02;
+                particles.push(p);
+            }
+        }
+
+        function createRingFirework(x, y, hue) {
+            for (let i = 0; i < 50; i++) {
+                const angle = (Math.PI * 2 / 50) * i;
+                const p = new FireworkParticle(x, y, hue);
+                const speed = 4;
+                p.vx = Math.cos(angle) * speed;
+                p.vy = Math.sin(angle) * speed;
+                particles.push(p);
+            }
+        }
+
+        // --- 文案修改 ---
+        const finalMessage = "想你";
         
-        // 鼠标/手指移动 - 产生仙女棒拖尾
-        function handleMove(x, y) {
-            mouseX = x;
-            mouseY = y;
-            if (isUnlocked) {
-                // 移动时产生少量粒子
-                for(let i=0; i<2; i++) {
-                    trailParticles.push(new FireworkParticle(x, y, Math.random()*360, true));
+        function typeWriter(text, element, speed = 500) { // 500ms 极慢速
+            let i = 0;
+            element.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
                 }
             }
+            type();
         }
 
-        window.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
-        window.addEventListener('touchmove', e => handleMove(e.touches[0].clientX, e.touches[0].clientY));
+        // --- 流程 ---
+        function initHeart() {
+            for (let i = 0; i < Math.PI * 2; i += 0.03) {
+                const pos = getHeartPoint(i);
+                pos.x += random(-5, 5);
+                pos.y += random(-5, 5);
+                heartParticles.push(new HeartParticle(pos.x, pos.y, true));
+            }
+            for(let i=0; i< 100; i++) {
+                 const t = Math.random() * Math.PI * 2;
+                 const r = Math.random();
+                 const pos = getHeartPoint(t);
+                 heartParticles.push(new HeartParticle(pos.x * r, pos.y * r, true));
+            }
+        }
 
-        // 点击/长按处理
-        const startInteraction = (e) => {
+        envelope.addEventListener('click', () => {
+            if (gameState !== 0) return;
+            envelope.classList.add('envelope-open');
+            setTimeout(() => {
+                gameState = 1;
+                initHeart();
+                guide.classList.add('visible');
+                document.addEventListener('mousedown', handleScreenClick);
+                document.addEventListener('touchstart', handleScreenClick);
+            }, 800);
+        });
+
+        function handleScreenClick(e) {
             const x = e.touches ? e.touches[0].clientX : e.clientX;
             const y = e.touches ? e.touches[0].clientY : e.clientY;
-            mouseX = x;
-            mouseY = y;
 
-            // 1. 未解锁：解锁界面
-            if (!isUnlocked) {
-                isUnlocked = true;
-                document.getElementById('intro').classList.add('fade-out');
-                document.getElementById('hint').classList.add('fade-out');
-                
-                // 延迟显示内容
-                setTimeout(() => {
-                    createHeart(); // 生成爱心
-                    document.getElementById('msg').classList.add('fade-in');
-                    document.getElementById('sign').classList.add('fade-in');
-                }, 800);
-                
-                // 解锁时的庆祝烟花
-                createExplosion(width/2, height/2);
-                return;
+            if (gameState === 1) {
+                clickCount++;
+                for(let i=0; i<15; i++) {
+                    const p = new FireworkParticle(x, y, 340);
+                    p.vx *= 0.5; p.vy *= 0.5;
+                    particles.push(p);
+                }
+                for(let i=0; i<5; i++) {
+                    particles.push(new FireworkParticle(x, y, 340, 'flight'));
+                }
+                heartParticles.forEach(p => p.pulse = 0.5);
+
+                if (clickCount >= REQUIRED_CLICKS) {
+                    unlockFullState();
+                }
+            } else if (gameState === 2) {
+                createExplosion(x, y);
             }
+        }
 
-            // 2. 已解锁：点击放烟花
-            createExplosion(x, y);
+        function unlockFullState() {
+            gameState = 2;
+            guide.classList.remove('visible');
+            guide.classList.add('hidden');
+            
+            createExplosion(width/2, height/2.5);
+            setTimeout(() => createHeartFirework(width/2 - 150, height/3, 340), 300);
+            setTimeout(() => createHeartFirework(width/2 + 150, height/3, 340), 600);
 
-            // 3. 准备长按
-            isLongPress = false;
-            pressTimer = setTimeout(() => {
-                isLongPress = true;
-            }, 500); // 500ms 后视为长按
+            setTimeout(() => {
+                typeWriter(finalMessage, msg, 500); // 慢速
+                sign.classList.add('visible');
+            }, 1500);
+        }
+
+        let pressTimer;
+        let isLongPress = false;
+        let mouseX = 0, mouseY = 0;
+        
+        const startPress = (e) => {
+            if(gameState !== 2) return;
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            mouseX = x; mouseY = y;
+            pressTimer = setTimeout(() => isLongPress = true, 500);
         };
+        const endPress = () => { clearTimeout(pressTimer); isLongPress = false; };
+        const movePress = (e) => {
+            if(isLongPress) {
+                mouseX = e.touches ? e.touches[0].clientX : e.clientX;
+                mouseY = e.touches ? e.touches[0].clientY : e.clientY;
+            }
+        }
 
-        const endInteraction = () => {
-            clearTimeout(pressTimer);
-            isLongPress = false;
-        };
+        window.addEventListener('mousedown', startPress);
+        window.addEventListener('touchstart', startPress);
+        window.addEventListener('mouseup', endPress);
+        window.addEventListener('touchend', endPress);
+        window.addEventListener('mousemove', movePress);
+        window.addEventListener('touchmove', movePress);
 
-        window.addEventListener('mousedown', startInteraction);
-        window.addEventListener('touchstart', startInteraction);
-        window.addEventListener('mouseup', endInteraction);
-        window.addEventListener('touchend', endInteraction);
-
-
-        // --- 4. 主循环 ---
         let time = 0;
         function loop() {
             requestAnimationFrame(loop);
             time += 0.01;
 
-            // 拖尾背景 (黑色半透明)
             ctx.globalCompositeOperation = 'destination-out';
             ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
             ctx.fillRect(0, 0, width, height);
-            ctx.globalCompositeOperation = 'lighter'; // 混合模式：变亮
+            ctx.globalCompositeOperation = 'lighter';
 
-            // 1. 绘制爱心
-            if (isUnlocked) {
+            if (gameState >= 1) {
+                let progress = gameState === 1 ? Math.min(clickCount / REQUIRED_CLICKS, 1) : 1;
                 heartParticles.forEach(p => {
-                    p.update(time);
+                    p.update(time, progress);
                     p.draw();
                 });
             }
 
-            // 2. 绘制烟花
             for (let i = particles.length - 1; i >= 0; i--) {
                 particles[i].update();
                 particles[i].draw();
                 if (particles[i].alpha <= 0) particles.splice(i, 1);
             }
 
-            // 3. 绘制拖尾
-            for (let i = trailParticles.length - 1; i >= 0; i--) {
-                trailParticles[i].update();
-                trailParticles[i].draw();
-                if (trailParticles[i].alpha <= 0) trailParticles.splice(i, 1);
+            if (isLongPress && gameState === 2) {
+                for(let i=0; i<4; i++) particles.push(new FireworkParticle(mouseX, mouseY, random(0, 360)));
             }
-
-            // 4. 长按特效：连珠炮
-            if (isLongPress && isUnlocked) {
-                // 每一帧都发射几个粒子，形成喷射效果
-                for(let i=0; i<3; i++) {
-                    // 从鼠标位置向四周喷射
-                    particles.push(new FireworkParticle(mouseX, mouseY, Math.random()*360));
-                }
-                // 偶尔发射完整的爆炸
-                if(Math.random() < 0.1) {
-                    createExplosion(mouseX + (Math.random()-0.5)*100, mouseY + (Math.random()-0.5)*100);
-                }
-            }
-
-            // 5. 自动背景烟花 (偶尔放一个)
-            if (isUnlocked && Math.random() < 0.03) {
-                createExplosion(Math.random() * width, Math.random() * height * 0.5);
+            
+            if (gameState === 2 && Math.random() < 0.04) {
+                createExplosion(random(50, width-50), random(50, height/2));
             }
         }
 
